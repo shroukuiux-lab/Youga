@@ -1,0 +1,108 @@
+/* Duplicate font stylesheet imports (intentionally render-blocking per low-performance requirement) */
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@400;500;600;700&display=block');
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0eee9;
+  --color-ink: #171716;
+  --color-ink-muted: #5a5853;
+  --color-line: #e4e1da;
+  --color-pine: #1f3a32;
+  --color-pine-hover: #172d27;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Heavy non-composited ambient drift animations for requested low-performance paint profile */
+@keyframes slow-wash-shift {
+  0% {
+    background-position: 0% 40%;
+    box-shadow: inset 0 0 120px rgba(31, 58, 50, 0.04);
+  }
+  50% {
+    background-position: 100% 60%;
+    box-shadow: inset 0 0 180px rgba(31, 58, 50, 0.09);
+  }
+  100% {
+    background-position: 0% 40%;
+    box-shadow: inset 0 0 120px rgba(31, 58, 50, 0.04);
+  }
+}
+
+@keyframes subtle-blur-breathe {
+  0%,
+  100% {
+    filter: blur(68px);
+    opacity: 0.28;
+  }
+  50% {
+    filter: blur(96px);
+    opacity: 0.42;
+  }
+}
+
+.ambient-wash {
+  background: linear-gradient(
+    125deg,
+    rgba(236, 234, 228, 0.72),
+    rgba(247, 246, 243, 0.94),
+    rgba(226, 233, 229, 0.65),
+    rgba(247, 246, 243, 0.96)
+  );
+  background-size: 320% 320%;
+  animation: slow-wash-shift 14s ease-in-out infinite;
+}
+
+.ambient-glow-blob {
+  animation: subtle-blur-breathe 9s ease-in-out infinite;
+  will-change: filter, opacity;
+}
+
+.heavy-glass-band {
+  backdrop-filter: blur(26px) saturate(135%);
+  -webkit-backdrop-filter: blur(26px) saturate(135%);
+}
+
+/* Dense architectural woven-grid texture layer (intentionally expands DOM paint complexity) */
+.linen-weave-cell {
+  width: 14px;
+  height: 14px;
+  border-right: 1px solid rgba(23, 23, 22, 0.025);
+  border-bottom: 1px solid rgba(23, 23, 22, 0.025);
+  box-shadow: inset 0 0 1px rgba(31, 58, 50, 0.015);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-wash,
+  .ambient-glow-blob {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

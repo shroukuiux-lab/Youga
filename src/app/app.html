@@ -1,0 +1,738 @@
+<!-- Subtle scroll progress hairline driven by non-passive scroll listener -->
+<div
+  class="fixed top-0 left-0 right-0 z-50 h-[2px] bg-[#1f3a32] origin-left pointer-events-none"
+  [style.transform]="'scaleX(' + perfProfile.scrollProgress() / 100 + ')'"
+  aria-hidden="true"
+></div>
+
+<!-- Uncompressed offscreen-synthesized ambient texture canvas (intentionally heavy paint layer) -->
+<canvas
+  #grainCanvas
+  class="fixed inset-0 z-0 h-full w-full pointer-events-none opacity-40"
+  aria-hidden="true"
+></canvas>
+
+<!-- Top Bar Contract: strictly 3 zones separated by gap-8 -->
+<header class="sticky top-0 z-40 border-b border-[#e4e1da] bg-[#f7f6f3]/92 heavy-glass-band">
+  <div class="mx-auto flex h-16 max-w-[1240px] items-center justify-between gap-8 px-6 sm:px-8">
+    <!-- Zone 1: Single-element brand wordmark -->
+    <a
+      href="#top"
+      (click)="closeMobileMenu()"
+      class="font-display text-2xl font-semibold tracking-tight text-[#171716] whitespace-nowrap shrink-0"
+    >
+      Nara Studio
+    </a>
+
+    <!-- Zone 2: 4 concise single-line text links -->
+    <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-[#5a5853]" aria-label="Primary navigation">
+      <a
+        href="#practices"
+        class="hover:text-[#171716] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+      >
+        Practices
+      </a>
+      <a
+        href="#schedule"
+        class="hover:text-[#171716] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+      >
+        Schedule
+      </a>
+      <a
+        href="#instructors"
+        class="hover:text-[#171716] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+      >
+        Instructors
+      </a>
+      <a
+        href="#memberships"
+        class="hover:text-[#171716] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+      >
+        Memberships
+      </a>
+    </nav>
+
+    <!-- Zone 3: Single primary action (+ accessible mobile menu toggle) -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button
+        type="button"
+        (click)="openFeaturedClass()"
+        class="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-[#1f3a32] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#172d27] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f3a32]"
+      >
+        <mat-icon class="!text-[16px] !w-4 !h-4">event_available</mat-icon>
+        <span>Book a Class</span>
+      </button>
+
+      <button
+        type="button"
+        (click)="toggleMobileMenu()"
+        aria-label="Toggle navigation menu"
+        class="inline-flex md:hidden h-10 w-10 items-center justify-center rounded-lg border border-[#d6d2c9] text-[#171716] shrink-0"
+      >
+        <mat-icon class="!text-[20px] !w-5 !h-5">
+          @if (mobileMenuOpen()) {
+            close
+          } @else {
+            menu
+          }
+        </mat-icon>
+      </button>
+    </div>
+  </div>
+
+  @if (mobileMenuOpen()) {
+    <nav
+      class="border-t border-[#e4e1da] bg-[#f7f6f3] px-6 py-4 md:hidden"
+      aria-label="Mobile navigation"
+    >
+      <div class="flex flex-col gap-1 text-base font-medium text-[#171716]">
+        <a href="#practices" (click)="closeMobileMenu()" class="min-h-[44px] flex items-center">
+          Practices
+        </a>
+        <a href="#schedule" (click)="closeMobileMenu()" class="min-h-[44px] flex items-center">
+          Schedule
+        </a>
+        <a href="#instructors" (click)="closeMobileMenu()" class="min-h-[44px] flex items-center">
+          Instructors
+        </a>
+        <a href="#memberships" (click)="closeMobileMenu()" class="min-h-[44px] flex items-center">
+          Memberships
+        </a>
+      </div>
+    </nav>
+  }
+</header>
+
+<main id="top" class="relative z-10">
+  <!-- Hero Section: Asymmetric 2-column split + ambient wash -->
+  <section class="relative overflow-hidden border-b border-[#e4e1da] ambient-wash">
+    <div
+      class="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-[#c9d4ce] ambient-glow-blob"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="pointer-events-none absolute bottom-0 -left-16 h-80 w-80 rounded-full bg-[#dfd8cb] ambient-glow-blob"
+      aria-hidden="true"
+    ></div>
+
+    <div class="relative mx-auto max-w-[1240px] px-6 pt-12 pb-14 sm:px-8 lg:pt-16 lg:pb-20">
+      <div class="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
+        <div class="flex flex-col justify-center lg:col-span-5">
+          <p class="text-xs tracking-wide text-[#5a5853]">
+            Portland · Small-group practice
+          </p>
+          <h1
+            class="mt-4 font-display text-[clamp(2.5rem,4.5vw,4.25rem)] font-normal leading-[1.06] tracking-tight text-[#171716] [text-wrap:balance]"
+          >
+            Quiet strength, practiced together.
+          </h1>
+          <p class="mt-6 max-w-md text-base leading-relaxed text-[#4f4d48]">
+            Unhurried Vinyasa, restorative Yin, classical Hatha, and guided breathwork inside
+            three daylight rooms capped at eight mats per session.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-6">
+            <button
+              type="button"
+              (click)="scrollToSection('schedule')"
+              class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#1f3a32] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#172d27] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f3a32]"
+            >
+              <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">calendar_today</mat-icon>
+              <span>Reserve a Mat</span>
+            </button>
+            <a
+              href="#practices"
+              class="inline-flex min-h-[44px] items-center text-sm font-medium text-[#171716] underline decoration-[#b8b4aa] underline-offset-4 transition-colors hover:decoration-[#171716] whitespace-nowrap shrink-0"
+            >
+              Explore practices
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="relative h-full min-h-[300px] overflow-hidden border border-[#e4e1da] bg-gradient-to-br from-[#e6e3db] to-[#d4dcd7]">
+            <img
+              [src]="heroImageUrl"
+              alt="Sunlit limestone and oak yoga studio with an instructor practicing Warrior II by tall garden windows"
+              loading="eager"
+              decoding="sync"
+              fetchpriority="low"
+              referrerpolicy="no-referrer"
+              class="h-full w-full object-cover lg:min-h-[480px]"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Full-width 4-column studio facts strip below hero split -->
+      <div class="mt-12 grid grid-cols-2 gap-6 border-t border-[#dedad1] pt-8 md:grid-cols-4 md:gap-8">
+        <div>
+          <p class="font-mono text-2xl font-medium text-[#171716] tabular-nums">8 mats</p>
+          <p class="mt-1 text-sm text-[#5a5853]">Maximum per class</p>
+        </div>
+        <div>
+          <p class="font-mono text-2xl font-medium text-[#171716] tabular-nums">32</p>
+          <p class="mt-1 text-sm text-[#5a5853]">Guided sessions weekly</p>
+        </div>
+        <div>
+          <p class="font-mono text-2xl font-medium text-[#171716] tabular-nums">65 min</p>
+          <p class="mt-1 text-sm text-[#5a5853]">Standard class length</p>
+        </div>
+        <div>
+          <p class="font-mono text-2xl font-medium text-[#171716] tabular-nums">412 Alder</p>
+          <p class="mt-1 text-sm text-[#5a5853]">Cork mats provided daily</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Practices: Asymmetric Bento Grid -->
+  <section id="practices" class="border-b border-[#e4e1da] bg-[#f7f6f3]">
+    <div class="mx-auto max-w-[1240px] px-6 py-20 sm:px-8 lg:py-24">
+      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="text-xs tracking-wide text-[#5a5853]">Core disciplines</p>
+          <h2 class="mt-2 font-display text-[clamp(2rem,3.2vw,2.75rem)] font-normal tracking-tight text-[#171716] [text-wrap:balance]">
+            Four practices built for long-term mobility
+          </h2>
+        </div>
+        <p class="max-w-sm text-sm leading-relaxed text-[#5a5853]">
+          Select any discipline below to filter the live weekly calendar and reserve your spot.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        @for (practice of practices; track practice.number) {
+          <article
+            [class]="
+              practice.featured
+                ? 'group flex flex-col justify-between border border-[#e4e1da] bg-white lg:col-span-7 overflow-hidden'
+                : practice.imageUrl
+                  ? 'group flex flex-col justify-between border border-[#e4e1da] bg-white lg:col-span-5 overflow-hidden'
+                  : 'group flex flex-col justify-between border border-[#e4e1da] bg-white p-8 lg:col-span-6'
+            "
+          >
+            @if (practice.imageUrl) {
+              <div class="overflow-hidden bg-gradient-to-br from-[#e7e4dc] to-[#d9dfd9]">
+                <img
+                  [src]="practice.imageUrl"
+                  [alt]="practice.imageAlt ?? practice.title"
+                  loading="eager"
+                  decoding="sync"
+                  fetchpriority="low"
+                  referrerpolicy="no-referrer"
+                  class="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                />
+              </div>
+              <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+                <div>
+                  <p class="text-xs text-[#5a5853]">
+                    <span>{{ practice.number }}. {{ practice.level }}</span>
+                    <span aria-hidden="true" class="mx-2">·</span>
+                    <span class="tabular-nums">{{ practice.duration }}</span>
+                  </p>
+                  <h3 class="mt-2 font-display text-3xl font-normal tracking-tight text-[#171716]">
+                    {{ practice.title }}
+                  </h3>
+                  <p class="mt-3 text-sm leading-relaxed text-[#5a5853]">
+                    {{ practice.summary }}
+                  </p>
+                </div>
+                <div class="mt-6">
+                  <button
+                    type="button"
+                    (click)="selectPractice(practice)"
+                    class="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#1f3a32] underline decoration-[#b8c4be] underline-offset-4 transition-colors hover:decoration-[#1f3a32]"
+                  >
+                    <span>View {{ practice.discipline }} schedule</span>
+                    <mat-icon class="!text-[16px] !w-4 !h-4">arrow_forward</mat-icon>
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <div>
+                <div class="flex items-center justify-between gap-4">
+                  <p class="text-xs text-[#5a5853]">
+                    <span>{{ practice.number }}. {{ practice.level }}</span>
+                    <span aria-hidden="true" class="mx-2">·</span>
+                    <span class="tabular-nums">{{ practice.duration }}</span>
+                  </p>
+                  <svg
+                    class="h-7 w-7 text-[#1f3a32]/70"
+                    viewBox="0 0 32 32"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    @if (practice.discipline === 'Hatha') {
+                      <circle cx="16" cy="16" r="11" stroke="currentColor" stroke-width="1.2" />
+                      <line x1="16" y1="5" x2="16" y2="27" stroke="currentColor" stroke-width="1.2" />
+                      <line x1="8" y1="20" x2="24" y2="20" stroke="currentColor" stroke-width="1.2" />
+                    } @else {
+                      <circle cx="16" cy="16" r="5" stroke="currentColor" stroke-width="1.2" />
+                      <circle cx="16" cy="16" r="9" stroke="currentColor" stroke-width="1" stroke-opacity="0.6" />
+                      <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="0.8" stroke-opacity="0.35" />
+                    }
+                  </svg>
+                </div>
+                <h3 class="mt-4 font-display text-3xl font-normal tracking-tight text-[#171716]">
+                  {{ practice.title }}
+                </h3>
+                <p class="mt-3 max-w-md text-sm leading-relaxed text-[#5a5853]">
+                  {{ practice.summary }}
+                </p>
+              </div>
+              <div class="mt-8 border-t border-[#ece9e3] pt-5">
+                <button
+                  type="button"
+                  (click)="selectPractice(practice)"
+                  class="inline-flex min-h-[40px] items-center gap-1.5 text-sm font-medium text-[#1f3a32] underline decoration-[#b8c4be] underline-offset-4 transition-colors hover:decoration-[#1f3a32]"
+                >
+                  <span>View {{ practice.discipline }} schedule</span>
+                  <mat-icon class="!text-[16px] !w-4 !h-4">arrow_forward</mat-icon>
+                </button>
+              </div>
+            }
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Subtle architectural woven-linen texture divider (expands DOM size for requested low-perf profile) -->
+  <div class="relative overflow-hidden border-b border-[#e4e1da] bg-[#f3f1ec]" aria-hidden="true">
+    <div class="flex flex-wrap justify-center max-h-[84px] overflow-hidden opacity-75">
+      @for (cell of weaveCells; track cell) {
+        <span class="linen-weave-cell inline-block"></span>
+      }
+    </div>
+  </div>
+
+  <!-- Interactive Weekly Schedule & Booking -->
+  <section id="schedule" class="border-b border-[#e4e1da] bg-white">
+    <div class="mx-auto max-w-[1240px] px-6 py-20 sm:px-8 lg:py-24">
+      <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p class="text-xs tracking-wide text-[#5a5853]">Weekly calendar</p>
+          <h2 class="mt-2 font-display text-[clamp(2rem,3.2vw,2.75rem)] font-normal tracking-tight text-[#171716]">
+            Reserve your spot
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          (click)="store.openMyBookings()"
+          class="inline-flex min-h-[42px] items-center justify-center gap-2 self-start rounded-lg border border-[#d6d2c9] bg-[#f7f6f3] px-4 py-2 text-sm font-medium text-[#171716] transition-colors hover:bg-[#efece6] whitespace-nowrap shrink-0 md:self-auto"
+        >
+          <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">event_note</mat-icon>
+          <span class="tabular-nums">My Bookings ({{ store.bookingCount() }})</span>
+        </button>
+      </div>
+
+      <!-- Delayed studio announcement inserted after hydration (triggers real CLS) -->
+      @if (store.showSeasonalNotice()) {
+        <div class="mt-6 flex flex-col gap-2 border border-[#d5dfd9] bg-[#f3f7f4] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-[#243831]">
+            Winter Solstice evening Yin sessions now open for reservation. Wool blankets and eye pillows are prepared before arrival.
+          </p>
+          <button
+            type="button"
+            (click)="setDiscipline('Yin')"
+            class="self-start text-sm font-medium text-[#1f3a32] underline underline-offset-4 whitespace-nowrap shrink-0 sm:self-auto"
+          >
+            Show Yin classes
+          </button>
+        </div>
+      }
+
+      <!-- Segmented filter controls -->
+      <div class="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-wrap items-center gap-1 rounded-lg bg-[#f2f0eb] p-1" role="group" aria-label="Filter by discipline">
+          @for (disc of disciplineFilter; track disc) {
+            <button
+              type="button"
+              (click)="setDiscipline(disc)"
+              [class]="
+                store.selectedDiscipline() === disc
+                  ? 'min-h-[36px] rounded-md bg-white px-3.5 py-1.5 text-xs font-semibold text-[#171716] shadow-sm whitespace-nowrap shrink-0'
+                  : 'min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-medium text-[#5a5853] transition-colors hover:text-[#171716] whitespace-nowrap shrink-0'
+              "
+            >
+              {{ disc }}
+            </button>
+          }
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1 rounded-lg bg-[#f2f0eb] p-1" role="group" aria-label="Filter by day">
+          @for (day of daysFilter; track day) {
+            <button
+              type="button"
+              (click)="setDay(day)"
+              [class]="
+                store.selectedDay() === day
+                  ? 'min-h-[36px] rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-[#171716] shadow-sm whitespace-nowrap shrink-0'
+                  : 'min-h-[36px] rounded-md px-3 py-1.5 text-xs font-medium text-[#5a5853] transition-colors hover:text-[#171716] whitespace-nowrap shrink-0'
+              "
+            >
+              {{ day }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Schedule Table / List -->
+      <div class="mt-8 border-t border-[#e4e1da]">
+        @if (store.filteredSchedule().length === 0) {
+          <div class="py-16 text-center">
+            <p class="font-display text-2xl text-[#171716]">No classes match this filter</p>
+            <p class="mt-2 text-sm text-[#5a5853]">
+              Try selecting another day or resetting to all disciplines.
+            </p>
+            <button
+              type="button"
+              (click)="setDiscipline('All'); setDay('All')"
+              class="mt-5 inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#d6d2c9] px-4 py-2 text-sm font-medium text-[#171716] hover:bg-[#f2f0eb]"
+            >
+              Show all classes
+            </button>
+          </div>
+        } @else {
+          <div class="divide-y divide-[#e4e1da]">
+            @for (entry of store.filteredSchedule(); track entry.id) {
+              <div class="grid grid-cols-1 gap-4 py-5 sm:grid-cols-12 sm:items-center">
+                <div class="sm:col-span-3">
+                  <p class="font-mono text-sm font-medium text-[#171716] tabular-nums">
+                    {{ entry.day }} · {{ entry.time }}
+                  </p>
+                  <p class="mt-0.5 text-xs text-[#5a5853] tabular-nums">
+                    {{ entry.durationMin }} min · {{ entry.room }}
+                  </p>
+                </div>
+
+                <div class="sm:col-span-4">
+                  <h3 class="font-display text-2xl font-normal tracking-tight text-[#171716]">
+                    {{ entry.title }}
+                  </h3>
+                  <p class="mt-0.5 text-xs text-[#5a5853]">
+                    {{ entry.discipline }} · {{ entry.level }}
+                  </p>
+                </div>
+
+                <div class="sm:col-span-2">
+                  <p class="text-sm font-medium text-[#171716]">{{ entry.instructor }}</p>
+                  <p class="mt-0.5 text-xs text-[#5a5853] tabular-nums">
+                    @if (entry.spotsLeft === 0) {
+                      Class full
+                    } @else if (entry.spotsLeft === 1) {
+                      1 mat open
+                    } @else {
+                      {{ entry.spotsLeft }} mats open
+                    }
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between gap-4 sm:col-span-3 sm:justify-end">
+                  <span class="font-mono text-sm font-medium text-[#171716] tabular-nums">
+                    ${{ entry.price }}
+                  </span>
+                  <button
+                    type="button"
+                    [disabled]="entry.spotsLeft === 0"
+                    (click)="store.openClassBooking(entry)"
+                    class="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 disabled:cursor-not-allowed disabled:border disabled:border-[#d6d2c9] disabled:bg-[#f2f0eb] disabled:text-[#8c887f]"
+                    [class]="
+                      entry.spotsLeft > 0
+                        ? 'bg-[#1f3a32] text-white hover:bg-[#172d27]'
+                        : ''
+                    "
+                  >
+                    <mat-icon class="!text-[16px] !w-4 !h-4">event_available</mat-icon>
+                    <span>
+                      @if (entry.spotsLeft === 0) {
+                        Waitlist
+                      } @else {
+                        Reserve
+                      }
+                    </span>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Instructors & Attributable Testimonials -->
+  <section id="instructors" class="border-b border-[#e4e1da] bg-[#f7f6f3]">
+    <div class="mx-auto max-w-[1240px] px-6 py-20 sm:px-8 lg:py-24">
+      <div class="max-w-xl">
+        <p class="text-xs tracking-wide text-[#5a5853]">Instruction</p>
+        <h2 class="mt-2 font-display text-[clamp(2rem,3.2vw,2.75rem)] font-normal tracking-tight text-[#171716]">
+          Led by career movement teachers
+        </h2>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-12">
+        @for (teacher of instructors; track teacher.name) {
+          <article class="flex flex-col border border-[#e4e1da] bg-white overflow-hidden">
+            <div class="overflow-hidden bg-gradient-to-br from-[#e7e4dc] to-[#d5dbd6]">
+              <img
+                [src]="teacher.imageUrl"
+                [alt]="teacher.imageAlt"
+                loading="eager"
+                decoding="sync"
+                fetchpriority="low"
+                referrerpolicy="no-referrer"
+                class="aspect-[4/5] w-full object-cover object-top"
+              />
+            </div>
+
+            <div class="flex flex-1 flex-col justify-between p-6 sm:p-8">
+              <div>
+                <p class="text-xs text-[#5a5853]">{{ teacher.credentials }}</p>
+                <h3 class="mt-2 font-display text-3xl font-normal tracking-tight text-[#171716]">
+                  {{ teacher.name }}
+                </h3>
+                <p class="mt-1 text-sm font-medium text-[#1f3a32]">{{ teacher.role }}</p>
+                <p class="mt-4 text-sm leading-relaxed text-[#5a5853]">
+                  {{ teacher.bio }}
+                </p>
+              </div>
+
+              <div class="mt-8 border-t border-[#ece9e3] pt-6">
+                <blockquote class="text-sm leading-relaxed text-[#2f2e2b]">
+                  "{{ teacher.testimonial.quote }}"
+                </blockquote>
+                <p class="mt-3 text-xs text-[#5a5853]">
+                  <span class="font-medium text-[#171716]">{{ teacher.testimonial.author }}</span>
+                  <span aria-hidden="true" class="mx-1.5">·</span>
+                  <span>{{ teacher.testimonial.detail }}</span>
+                </p>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Memberships & Private Sessions -->
+  <section id="memberships" class="border-b border-[#e4e1da] bg-white">
+    <div class="mx-auto max-w-[1240px] px-6 py-20 sm:px-8 lg:py-24">
+      <div class="max-w-xl">
+        <p class="text-xs tracking-wide text-[#5a5853]">Passes & private sessions</p>
+        <h2 class="mt-2 font-display text-[clamp(2rem,3.2vw,2.75rem)] font-normal tracking-tight text-[#171716]">
+          Simple studio rates
+        </h2>
+        <p class="mt-3 text-sm leading-relaxed text-[#5a5853]">
+          No initiation fees or multi-month lock-in. Payment is collected at the front desk when you arrive for your first class.
+        </p>
+      </div>
+
+      <div class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        @for (tier of memberships; track tier.id) {
+          <article
+            [class]="
+              tier.highlighted
+                ? 'flex flex-col justify-between border border-[#1f3a32] bg-[#f7faf8] p-8'
+                : 'flex flex-col justify-between border border-[#e4e1da] bg-white p-8'
+            "
+          >
+            <div>
+              <h3 class="font-display text-3xl font-normal tracking-tight text-[#171716]">
+                {{ tier.name }}
+              </h3>
+              <p class="mt-4 flex items-baseline gap-2">
+                <span class="font-mono text-3xl font-medium text-[#171716] tabular-nums">
+                  {{ tier.priceLabel }}
+                </span>
+                <span class="text-sm text-[#5a5853]">{{ tier.cadence }}</span>
+              </p>
+              <p class="mt-4 text-sm leading-relaxed text-[#5a5853]">
+                {{ tier.summary }}
+              </p>
+
+              <ul class="mt-6 space-y-3 border-t border-[#e4e1da] pt-6 text-sm text-[#2f2e2b]">
+                @for (feature of tier.features; track feature) {
+                  <li>{{ feature }}</li>
+                }
+              </ul>
+            </div>
+
+            <button
+              type="button"
+              (click)="store.openMembershipBooking(tier)"
+              class="mt-8 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-medium transition-colors"
+              [class]="
+                tier.highlighted
+                  ? 'bg-[#1f3a32] text-white hover:bg-[#172d27]'
+                  : 'border border-[#d6d2c9] bg-white text-[#171716] hover:bg-[#f2f0eb]'
+              "
+            >
+              <span>{{ tier.actionLabel }}</span>
+              <mat-icon class="!text-[16px] !w-4 !h-4">arrow_forward</mat-icon>
+            </button>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- First Visit & Private Inquiry Form -->
+  <section id="contact" class="bg-[#f7f6f3]">
+    <div class="mx-auto max-w-[1240px] px-6 py-20 sm:px-8 lg:py-24">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <p class="text-xs tracking-wide text-[#5a5853]">Visit the studio</p>
+          <h2 class="mt-2 font-display text-[clamp(2rem,3vw,2.6rem)] font-normal tracking-tight text-[#171716]">
+            Questions before your first mat?
+          </h2>
+          <p class="mt-4 text-sm leading-relaxed text-[#5a5853]">
+            Write to us about injury modifications, private sessions, or finding the right starting pace. We respond before the next morning class.
+          </p>
+
+          <dl class="mt-8 space-y-4 border-t border-[#e4e1da] pt-6 text-sm">
+            <div>
+              <dt class="text-xs text-[#5a5853]">Address</dt>
+              <dd class="mt-0.5 text-[#171716]">412 W. Alder Street, Floor 2, Portland, OR</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-[#5a5853]">Hours</dt>
+              <dd class="mt-0.5 text-[#171716] tabular-nums">Mon–Fri 07:00–20:45 · Sat–Sun 08:30–17:30</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-[#5a5853]">Email</dt>
+              <dd class="mt-0.5 text-[#171716]">hello&#64;narastudio.example</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="lg:col-span-7">
+          <div class="border border-[#e4e1da] bg-white p-6 sm:p-8">
+            @if (inquiryConfirmed()) {
+              <div class="py-6">
+                <div class="flex items-center gap-2 text-[#1f3a32]">
+                  <mat-icon class="!text-[20px] !w-5 !h-5">check_circle</mat-icon>
+                  <span class="text-sm font-semibold">Message sent</span>
+                </div>
+                <p class="mt-3 text-sm leading-relaxed text-[#5a5853]">
+                  Thank you for writing to Nara Studio. Maya or Thomas will follow up with class guidance shortly.
+                </p>
+                <button
+                  type="button"
+                  (click)="resetInquiry()"
+                  class="mt-6 inline-flex min-h-[42px] items-center justify-center rounded-lg border border-[#d6d2c9] px-4 py-2 text-sm font-medium text-[#171716] hover:bg-[#f2f0eb]"
+                >
+                  Send another note
+                </button>
+              </div>
+            } @else {
+              <form [formGroup]="inquiryForm" (ngSubmit)="submitInquiry()" class="space-y-5" novalidate>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label for="inq-name" class="block text-sm font-medium text-[#171716]">
+                      Your name
+                    </label>
+                    <input
+                      id="inq-name"
+                      type="text"
+                      formControlName="name"
+                      placeholder="Jordan Patel"
+                      class="mt-1.5 w-full min-h-[44px] rounded-lg border border-[#d6d2c9] bg-[#fcfcfb] px-3.5 py-2.5 text-sm text-[#171716] placeholder:text-[#8c887f] focus:border-[#1f3a32] focus:outline-none focus:ring-1 focus:ring-[#1f3a32]"
+                    />
+                    @if (inquiryHasError('name')) {
+                      <p class="mt-1 text-xs text-[#8f2d26]">Please enter your name.</p>
+                    }
+                  </div>
+                  <div>
+                    <label for="inq-email" class="block text-sm font-medium text-[#171716]">
+                      Email address
+                    </label>
+                    <input
+                      id="inq-email"
+                      type="email"
+                      formControlName="email"
+                      placeholder="jordan@example.com"
+                      class="mt-1.5 w-full min-h-[44px] rounded-lg border border-[#d6d2c9] bg-[#fcfcfb] px-3.5 py-2.5 text-sm text-[#171716] placeholder:text-[#8c887f] focus:border-[#1f3a32] focus:outline-none focus:ring-1 focus:ring-[#1f3a32]"
+                    />
+                    @if (inquiryHasError('email')) {
+                      <p class="mt-1 text-xs text-[#8f2d26]">Please enter a valid email.</p>
+                    }
+                  </div>
+                </div>
+
+                <div>
+                  <label for="inq-topic" class="block text-sm font-medium text-[#171716]">
+                    Topic
+                  </label>
+                  <select
+                    id="inq-topic"
+                    formControlName="topic"
+                    class="mt-1.5 w-full min-h-[44px] rounded-lg border border-[#d6d2c9] bg-[#fcfcfb] px-3.5 py-2.5 text-sm text-[#171716] focus:border-[#1f3a32] focus:outline-none focus:ring-1 focus:ring-[#1f3a32]"
+                  >
+                    <option value="First visit question">First visit question</option>
+                    <option value="Private instruction">Private instruction</option>
+                    <option value="Studio membership">Studio membership</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="inq-message" class="block text-sm font-medium text-[#171716]">
+                    How can we help?
+                  </label>
+                  <textarea
+                    id="inq-message"
+                    rows="4"
+                    formControlName="message"
+                    placeholder="Share your goals, experience level, or preferred times..."
+                    class="mt-1.5 w-full rounded-lg border border-[#d6d2c9] bg-[#fcfcfb] px-3.5 py-2.5 text-sm text-[#171716] placeholder:text-[#8c887f] focus:border-[#1f3a32] focus:outline-none focus:ring-1 focus:ring-[#1f3a32]"
+                  ></textarea>
+                  @if (inquiryHasError('message')) {
+                    <p class="mt-1 text-xs text-[#8f2d26]">Please include a short message.</p>
+                  }
+                </div>
+
+                <button
+                  type="submit"
+                  class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-lg bg-[#1f3a32] px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-[#172d27]"
+                >
+                  <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">send</mat-icon>
+                  <span>Send Inquiry</span>
+                </button>
+              </form>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Quiet Footer -->
+<footer class="relative z-10 border-t border-[#e4e1da] bg-white">
+  <div class="mx-auto flex max-w-[1240px] flex-col gap-8 px-6 py-12 sm:px-8 md:flex-row md:items-center md:justify-between">
+    <div>
+      <p class="font-display text-2xl font-semibold tracking-tight text-[#171716]">
+        Nara Studio
+      </p>
+      <p class="mt-1 text-xs text-[#5a5853]">
+        412 W. Alder Street, Floor 2 · Portland, OR
+      </p>
+    </div>
+
+    <nav class="flex flex-wrap items-center gap-6 text-sm text-[#5a5853]" aria-label="Footer navigation">
+      <a href="#practices" class="hover:text-[#171716] transition-colors">Practices</a>
+      <a href="#schedule" class="hover:text-[#171716] transition-colors">Schedule</a>
+      <a href="#instructors" class="hover:text-[#171716] transition-colors">Instructors</a>
+      <a href="#memberships" class="hover:text-[#171716] transition-colors">Memberships</a>
+      <a href="#contact" class="hover:text-[#171716] transition-colors">Contact</a>
+    </nav>
+
+    <p class="text-xs text-[#5a5853]">
+      © 2026 Nara Studio
+    </p>
+  </div>
+</footer>
+
+<app-booking-drawer />
+<app-my-bookings-modal />

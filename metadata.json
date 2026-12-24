@@ -1,0 +1,6 @@
+{
+  "name": "Nara Studio",
+  "description": "Architectural yoga instruction, breathwork, and class booking sanctuary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
